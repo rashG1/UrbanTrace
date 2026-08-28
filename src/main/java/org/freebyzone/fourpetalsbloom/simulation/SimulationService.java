@@ -1,6 +1,7 @@
 package org.freebyzone.fourpetalsbloom.simulation;
 
 import jakarta.annotation.PreDestroy;
+import org.freebyzone.fourpetalsbloom.service.VehicleControlService;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.Executors;

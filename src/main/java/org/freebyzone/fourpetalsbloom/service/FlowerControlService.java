@@ -31,8 +31,8 @@ public class FlowerControlService {
         return stage.toCompletableFuture().join();
     }
 
-    public void CheckInfo(String flowerId) {
-        AskPattern.<FlowerCommand, FlowerCommand.Ack>ask(
+    public FlowerCommand.Ack checkInfo(String flowerId) {
+        return AskPattern.<FlowerCommand, FlowerCommand.Ack>ask(
                         flowerActor(flowerId),
                         replyTo -> new FlowerCommand.GetStatus(flowerId, replyTo),
                         ASK_TIMEOUT,
