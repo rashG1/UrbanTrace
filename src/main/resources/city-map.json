@@ -1,0 +1,14 @@
+{
+  "flowers": [
+    { "id": "F1", "name": "Rose Junction", "x": 0.0, "y": 0.0, "petalIds": ["NORTH", "EAST", "SOUTH", "WEST"] },
+    { "id": "F2", "name": "Lily Square", "x": 10.0, "y": 0.0, "petalIds": ["NORTH", "EAST", "SOUTH", "WEST"] },
+    { "id": "F3", "name": "Tulip Circle", "x": 10.0, "y": 10.0, "petalIds": ["NORTH", "EAST", "SOUTH", "WEST"] },
+    { "id": "F4", "name": "Daisy Point", "x": 0.0, "y": 10.0, "petalIds": ["NORTH", "EAST", "SOUTH", "WEST"] }
+  ],
+  "connections": [
+    { "id": "S1", "fromFlowerId": "F1", "toFlowerId": "F2", "lengthMeters": 500.0, "bidirectional": true },
+    { "id": "S2", "fromFlowerId": "F2", "toFlowerId": "F3", "lengthMeters": 500.0, "bidirectional": true },
+    { "id": "S3", "fromFlowerId": "F3", "toFlowerId": "F4", "lengthMeters": 500.0, "bidirectional": true },
+    { "id": "S4", "fromFlowerId": "F4", "toFlowerId": "F1", "lengthMeters": 500.0, "bidirectional": true }
+  ]
+}
