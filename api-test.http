@@ -1,1 +1,21 @@
+### Get flower
 GET http://localhost:8080/flowers/T101
+
+### Create stem
+POST http://localhost:8080/stems/create
+Content-Type: application/json
+
+{
+  "stemId": "S01",
+  "flowerIds": [
+    "T101",
+    "T102",
+    "T103"
+  ]
+}
+
+### Get stem status
+GET http://localhost:8080/stems/S01/status
+
+### Check presence of all flowers on the stem
+GET http://localhost:8080/stems/S01/flowers/presence

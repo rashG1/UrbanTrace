@@ -5,6 +5,7 @@ import org.apache.pekko.actor.typed.javadsl.AbstractBehavior;
 import org.apache.pekko.actor.typed.javadsl.ActorContext;
 import org.apache.pekko.actor.typed.javadsl.Behaviors;
 import org.apache.pekko.actor.typed.javadsl.Receive;
+import org.freebyzone.fourpetalsbloom.actor.stem.StemCommand;
 
 import java.util.List;
 
@@ -27,8 +28,10 @@ public final class FlowerActor extends AbstractBehavior <FlowerCommand> {
 
   @Override
   public Receive<FlowerCommand> createReceive() {
+
     return newReceiveBuilder()
         .onMessage(FlowerCommand.GetStatus.class, this::onGetStatus)
+        .onMessage(FlowerCommand.GetPresence.class, this::onGetPresence)
         .build();
   }
   public Behavior<FlowerCommand> onGetStatus(FlowerCommand.GetStatus command) {
@@ -37,6 +40,12 @@ public final class FlowerActor extends AbstractBehavior <FlowerCommand> {
       } else {
           command.replyTo().tell(new FlowerCommand.Ack(false, "Flower not found."));
       }
+      return this;
+  }
+
+  public Behavior<FlowerCommand> onGetPresence(FlowerCommand.GetPresence command) {
+      // tell the stem actor that this flower is present, and which petals it has
+      command.replyTo().tell(new StemCommand.GetFlowerPresence(command.requestId(), new FlowerState(petalIds, flowerId)));
       return this;
   }
 
