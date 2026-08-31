@@ -1,27 +1,34 @@
 package org.freebyzone.fourpetalsbloom.service;
 
 
-import jakarta.annotation.PostConstruct;
 import org.apache.pekko.actor.typed.*;
+import org.apache.pekko.actor.typed.javadsl.AskPattern;
 import org.freebyzone.fourpetalsbloom.actor.flower.FlowerActor;
 import org.freebyzone.fourpetalsbloom.actor.flower.FlowerCommand;
+import org.freebyzone.fourpetalsbloom.common.ActorNames;
 import org.springframework.stereotype.Service;
-import org.apache.pekko.actor.typed.javadsl.AskPattern;
+
 import java.time.Duration;
+import java.util.Map;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class FlowerControlService {
     private static final Duration ASK_TIMEOUT = Duration.ofSeconds(3);
     private final ActorSystem<SpawnProtocol.Command> actorSystem ;
+    private final Map<String, ActorRef<FlowerCommand>> flowerActors = new ConcurrentHashMap<>();
 
     public FlowerControlService(ActorSystem<SpawnProtocol.Command> actorSystem) {
         this.actorSystem = actorSystem;
     }
 
+    /** One actor per flower node, created on first use and reused afterwards. */
     public ActorRef<FlowerCommand> flowerActor(String flowerId) {
-        return spawn(FlowerActor.create(flowerId), "flower-" + flowerId);
+        return flowerActors.computeIfAbsent(flowerId,
+                id -> spawn(FlowerActor.create(id), ActorNames.flower(id)));
     }
+
     private <T> ActorRef<T> spawn(Behavior<T> behavior, String name) {
         CompletionStage<ActorRef<T>> stage = AskPattern.ask(
                 actorSystem,
