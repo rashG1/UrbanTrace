@@ -5,7 +5,9 @@ import org.apache.pekko.actor.typed.*;
 import org.apache.pekko.actor.typed.javadsl.AskPattern;
 import org.freebyzone.fourpetalsbloom.actor.flower.FlowerActor;
 import org.freebyzone.fourpetalsbloom.actor.flower.FlowerCommand;
+import org.freebyzone.fourpetalsbloom.actor.flower.FlowerDetections;
 import org.freebyzone.fourpetalsbloom.common.ActorNames;
+import org.freebyzone.fourpetalsbloom.device.DeviceMessage;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -42,6 +44,27 @@ public class FlowerControlService {
         return AskPattern.<FlowerCommand, FlowerCommand.Ack>ask(
                         flowerActor(flowerId),
                         replyTo -> new FlowerCommand.GetStatus(flowerId, replyTo),
+                        ASK_TIMEOUT,
+                        actorSystem.scheduler())
+                .toCompletableFuture()
+                .join();
+    }
+
+    /** Hands the raw device reading to the flower node so it can log what it saw. */
+    public FlowerCommand.Ack reportVehicleDetected(DeviceMessage message) {
+        return AskPattern.<FlowerCommand, FlowerCommand.Ack>ask(
+                        flowerActor(message.flowerId()),
+                        replyTo -> new FlowerCommand.VehicleDetected(message.vehicleId(), message.type(), replyTo),
+                        ASK_TIMEOUT,
+                        actorSystem.scheduler())
+                .toCompletableFuture()
+                .join();
+    }
+
+    public FlowerDetections detections(String flowerId) {
+        return AskPattern.<FlowerCommand, FlowerDetections>ask(
+                        flowerActor(flowerId),
+                        FlowerCommand.GetDetections::new,
                         ASK_TIMEOUT,
                         actorSystem.scheduler())
                 .toCompletableFuture()
