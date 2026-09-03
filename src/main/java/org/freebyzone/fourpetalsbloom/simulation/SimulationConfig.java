@@ -6,7 +6,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class SimulationConfig {
 
     private boolean autoStart = false;
-    private long vehicleSpawnIntervalMs = 5000;
+    /** How long one simulation run lasts, e.g. 1 minute or 60 minutes. */
+    private long durationMinutes = 1;
+    /** How often a node device reports a vehicle. */
+    private long messageIntervalMs = 1000;
     private int maxVehicles = 50;
 
     public boolean isAutoStart() {
@@ -17,12 +20,20 @@ public class SimulationConfig {
         this.autoStart = autoStart;
     }
 
-    public long getVehicleSpawnIntervalMs() {
-        return vehicleSpawnIntervalMs;
+    public long getDurationMinutes() {
+        return durationMinutes;
     }
 
-    public void setVehicleSpawnIntervalMs(long vehicleSpawnIntervalMs) {
-        this.vehicleSpawnIntervalMs = vehicleSpawnIntervalMs;
+    public void setDurationMinutes(long durationMinutes) {
+        this.durationMinutes = durationMinutes;
+    }
+
+    public long getMessageIntervalMs() {
+        return messageIntervalMs;
+    }
+
+    public void setMessageIntervalMs(long messageIntervalMs) {
+        this.messageIntervalMs = messageIntervalMs;
     }
 
     public int getMaxVehicles() {

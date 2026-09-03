@@ -1,6 +1,7 @@
 package org.freebyzone.fourpetalsbloom.service;
 
 import org.apache.pekko.actor.typed.ActorRef;
+import org.apache.pekko.actor.typed.Behavior;
 import org.apache.pekko.actor.typed.ActorSystem;
 import org.apache.pekko.actor.typed.Props;
 import org.apache.pekko.actor.typed.SpawnProtocol;
@@ -8,14 +9,13 @@ import org.apache.pekko.actor.typed.javadsl.AskPattern;
 import org.freebyzone.fourpetalsbloom.actor.vehicle.VehicleActor;
 import org.freebyzone.fourpetalsbloom.actor.vehicle.VehicleCommand;
 import org.freebyzone.fourpetalsbloom.actor.vehicle.VehicleState;
-import org.freebyzone.fourpetalsbloom.actor.vehicle.VehicleType;
 import org.freebyzone.fourpetalsbloom.common.ActorNames;
+import org.freebyzone.fourpetalsbloom.device.DeviceMessage;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -31,18 +31,30 @@ public class VehicleControlService {
         this.actorSystem = actorSystem;
     }
 
-    public String spawnVehicle(VehicleType type, String originFlowerId, String destinationFlowerId) {
-        String vehicleId = UUID.randomUUID().toString();
-        CompletionStage<ActorRef<VehicleCommand>> stage = AskPattern.ask(
-                actorSystem,
-                (ActorRef<ActorRef<VehicleCommand>> replyTo) -> new SpawnProtocol.Spawn<>(
-                        VehicleActor.create(vehicleId, type, originFlowerId, destinationFlowerId),
-                        ActorNames.vehicle(vehicleId), Props.empty(), replyTo),
-                ASK_TIMEOUT,
-                actorSystem.scheduler());
-        ActorRef<VehicleCommand> ref = stage.toCompletableFuture().join();
-        vehicleActors.put(vehicleId, ref);
-        return vehicleId;
+    /**
+     * Creates the vehicle actor the first time we hear about the vehicle, otherwise it just
+     * updates the flower node the vehicle is passing right now.
+     */
+    public VehicleState trackAtFlower(DeviceMessage message) {
+        ActorRef<VehicleCommand> vehicle = vehicleActors.computeIfAbsent(message.vehicleId(),
+                id -> spawn(VehicleActor.create(id, message.type(), message.flowerId(), message.petalId()),
+                        ActorNames.vehicle(id)));
+        return AskPattern.<VehicleCommand, VehicleState>ask(
+                        vehicle,
+                        replyTo -> new VehicleCommand.SeenAtNode(
+                                message.flowerId(), message.petalId(), message.detectedAt(), replyTo),
+                        ASK_TIMEOUT,
+                        actorSystem.scheduler())
+                .toCompletableFuture()
+                .join();
+    }
+
+    public boolean isKnown(String vehicleId) {
+        return vehicleActors.containsKey(vehicleId);
+    }
+
+    public int vehicleCount() {
+        return vehicleActors.size();
     }
 
     public ActorRef<VehicleCommand> vehicleActor(String vehicleId) {
@@ -66,8 +78,8 @@ public class VehicleControlService {
                 .toList();
     }
 
-    public void blockVehicle(String vehicleId, String reason) {
-        AskPattern.<VehicleCommand, VehicleCommand.Ack>ask(
+    public VehicleCommand.Ack blockVehicle(String vehicleId, String reason) {
+        return AskPattern.<VehicleCommand, VehicleCommand.Ack>ask(
                         vehicleActor(vehicleId),
                         replyTo -> new VehicleCommand.Block(reason, replyTo),
                         ASK_TIMEOUT,
@@ -76,13 +88,22 @@ public class VehicleControlService {
                 .join();
     }
 
-    public void unblockVehicle(String vehicleId) {
-        AskPattern.<VehicleCommand, VehicleCommand.Ack>ask(
+    public VehicleCommand.Ack unblockVehicle(String vehicleId) {
+        return AskPattern.<VehicleCommand, VehicleCommand.Ack>ask(
                         vehicleActor(vehicleId),
                         VehicleCommand.Unblock::new,
                         ASK_TIMEOUT,
                         actorSystem.scheduler())
                 .toCompletableFuture()
                 .join();
+    }
+
+    private <T> ActorRef<T> spawn(Behavior<T> behavior, String name) {
+        CompletionStage<ActorRef<T>> stage = AskPattern.ask(
+                actorSystem,
+                (ActorRef<ActorRef<T>> replyTo) -> new SpawnProtocol.Spawn<>(behavior, name, Props.empty(), replyTo),
+                ASK_TIMEOUT,
+                actorSystem.scheduler());
+        return stage.toCompletableFuture().join();
     }
 }
