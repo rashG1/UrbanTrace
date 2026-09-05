@@ -19,3 +19,57 @@ GET http://localhost:8080/stems/S01/status
 
 ### Check presence of all flowers on the stem
 GET http://localhost:8080/stems/S01/flowers/presence
+
+### Get what a flower node device has detected
+GET http://localhost:8080/flowers/F1/detections
+
+### Start the simulation for the configured 1 minute
+POST http://localhost:8080/simulation/start
+
+### Start the simulation for 60 minutes
+POST http://localhost:8080/simulation/start?minutes=60
+
+### Simulation status
+GET http://localhost:8080/simulation/status
+
+### Stop the simulation
+POST http://localhost:8080/simulation/stop
+
+### Push a single device message by hand (creates the vehicle actor the first time)
+POST http://localhost:8080/vehicles/device-message
+Content-Type: application/json
+
+{
+  "flowerId": "F1",
+  "petalId": "NORTH",
+  "vehicleId": "V100",
+  "type": "INTRUDER"
+}
+
+### Same vehicle seen at the next node (updates it, does not create a new actor)
+POST http://localhost:8080/vehicles/device-message
+Content-Type: application/json
+
+{
+  "flowerId": "F2",
+  "petalId": "WEST",
+  "vehicleId": "V100",
+  "type": "INTRUDER"
+}
+
+### All vehicles the city knows about
+GET http://localhost:8080/vehicles
+
+### One vehicle
+GET http://localhost:8080/vehicles/V100
+
+### Block a vehicle
+POST http://localhost:8080/vehicles/V100/block
+Content-Type: application/json
+
+{
+  "reason": "intruder detected"
+}
+
+### Unblock a vehicle
+POST http://localhost:8080/vehicles/V100/unblock
