@@ -1,4 +1,4 @@
-# 4 Petals Bloom — Control Room
+# UrbanTrace — Control Room
 
 A small React admin UI for the controllers this project already exposes:
 simulation, vehicles, flower nodes and stems.
@@ -9,7 +9,7 @@ Two terminals. **Backend first**, then the frontend.
 
 ### 1. Backend (port 8080)
 
-From the project root, either run `FourPetalsBloomApplication` from IntelliJ,
+From the project root, either run `UrbanTraceApplication` from IntelliJ,
 or use Maven:
 
 ```bash

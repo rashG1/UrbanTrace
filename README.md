@@ -1,4 +1,4 @@
-# 4PetalsBloom
+# UrbanTrace
 
 A Spring Boot + Apache Pekko (Akka-typed) simulation of a small city's traffic network.
 
@@ -10,7 +10,7 @@ A Spring Boot + Apache Pekko (Akka-typed) simulation of a small city's traffic n
 - **Vehicle** — an actor travelling from an origin flower to a destination flower across stems.
 
 Each flower, stem, and vehicle is backed by its own Pekko typed actor
-(`org.freebyzone.fourpetalsbloom.actor.*`), supervised by a `SpawnProtocol`-based
+(`org.freebyzone.urbantrace.actor.*`), supervised by a `SpawnProtocol`-based
 `ActorSystem` configured in `config/ActorSystemConfig`.
 
 ## Running
@@ -43,8 +43,8 @@ Simulation behavior (spawn interval, max vehicles, auto-start) is configured und
 ## Project layout
 
 ```
-src/main/java/org/freebyzone/fourpetalsbloom/
-├── FourPetalsBloomApplication.java
+src/main/java/org/freebyzone/urbantrace/
+├── UrbanTraceApplication.java
 ├── actor/        # flower, vehicle, stem actors + their commands/states
 ├── config/       # ActorSystem wiring
 ├── simulation/   # fake vehicle generation + simulation lifecycle
